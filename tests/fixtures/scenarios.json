@@ -1,0 +1,3644 @@
+[
+  {
+    "scenario": 1,
+    "kind": "trust-principal",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/other-0"
+                },
+                "Action": "sts:AssumeRole"
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/other-0\"}, \"Action\": \"sts:AssumeRole\"}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/still-other-0\"}, \"Action\": \"sts:AssumeRole\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/other-0\"}, \"Action\": \"sts:AssumeRole\"}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 2,
+    "kind": "trust-principal",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "*"
+                },
+                "Action": "sts:AssumeRole",
+                "Condition": {
+                  "StringEquals": {
+                    "aws:PrincipalTag/team": "security"
+                  }
+                }
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalTag/team\": \"security\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalTag/team\": \"compliance\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalTag/team\": \"security\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalTag/team\": \"dev\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 3,
+    "kind": "trust-principal",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "*"
+                },
+                "Action": "sts:AssumeRole",
+                "Condition": {
+                  "ArnEquals": {
+                    "aws:PrincipalArn": "arn:aws:iam::123456789012:user/other"
+                  }
+                }
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ArnEquals\": {\"aws:PrincipalArn\": \"arn:aws:iam::123456789012:user/other\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ArnEquals\": {\"aws:PrincipalArn\": \"arn:aws:iam::123456789012:user/still-other\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ArnEquals\": {\"aws:PrincipalArn\": \"arn:aws:iam::123456789012:user/other\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ArnEquals\": {\"aws:PrincipalArn\": \"arn:aws:iam::123456789012:user/developer\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 4,
+    "kind": "trust-principal",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "*"
+                },
+                "Action": "sts:AssumeRole",
+                "Condition": {
+                  "StringLike": {
+                    "aws:PrincipalTag/team": "sec*"
+                  }
+                }
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringLike\": {\"aws:PrincipalTag/team\": \"sec*\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringLike\": {\"aws:PrincipalTag/team\": \"comp*\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringLike\": {\"aws:PrincipalTag/team\": \"sec*\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringLike\": {\"aws:PrincipalTag/team\": \"de*\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 5,
+    "kind": "trust-principal",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "*"
+                },
+                "Action": "sts:AssumeRole",
+                "Condition": {
+                  "StringEqualsIgnoreCase": {
+                    "aws:PrincipalTag/team": "OPS"
+                  }
+                }
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEqualsIgnoreCase\": {\"aws:PrincipalTag/team\": \"OPS\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEqualsIgnoreCase\": {\"aws:PrincipalTag/team\": \"SEC\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEqualsIgnoreCase\": {\"aws:PrincipalTag/team\": \"OPS\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEqualsIgnoreCase\": {\"aws:PrincipalTag/team\": \"DEV\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 6,
+    "kind": "trust-principal",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "*"
+                },
+                "Action": "sts:AssumeRole",
+                "Condition": {
+                  "ForAnyValue:StringEquals": {
+                    "aws:PrincipalTag/team": "ops"
+                  }
+                }
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ForAnyValue:StringEquals\": {\"aws:PrincipalTag/team\": \"ops\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ForAnyValue:StringEquals\": {\"aws:PrincipalTag/team\": \"sec\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ForAnyValue:StringEquals\": {\"aws:PrincipalTag/team\": \"ops\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ForAnyValue:StringEquals\": {\"aws:PrincipalTag/team\": \"dev\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 7,
+    "kind": "trust-principal",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "*"
+                },
+                "Action": "sts:AssumeRole"
+              },
+              {
+                "Effect": "Deny",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole"
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\"}, {\"Effect\": \"Deny\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\"}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\"}, {\"Effect\": \"Deny\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\"}, {\"Effect\": \"Deny\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\"}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 8,
+    "kind": "trust-principal",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::999999999999:root"
+                },
+                "Action": "sts:AssumeRole"
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::999999999999:root\"}, \"Action\": \"sts:AssumeRole\"}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::888888888888:root\"}, \"Action\": \"sts:AssumeRole\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::999999999999:root\"}, \"Action\": \"sts:AssumeRole\"}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:root\"}, \"Action\": \"sts:AssumeRole\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 9,
+    "kind": "trust-principal",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "*"
+                },
+                "Action": "sts:AssumeRole",
+                "Condition": {
+                  "StringEquals": {
+                    "aws:PrincipalAccount": "999999999999"
+                  }
+                }
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalAccount\": \"999999999999\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalAccount\": \"888888888888\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalAccount\": \"999999999999\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalAccount\": \"123456789012\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 10,
+    "kind": "trust-principal",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/other"
+                },
+                "Action": "sts:AssumeRole"
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/other\"}, \"Action\": \"sts:AssumeRole\"}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/other\"}, \"Action\": \"sts:AssumeRole\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/other\"}, \"Action\": \"sts:AssumeRole\"}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": [\"arn:aws:iam::123456789012:user/developer\", \"arn:aws:iam::123456789012:user/other\"]}, \"Action\": \"sts:AssumeRole\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 11,
+    "kind": "trust-condition",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole",
+                "Condition": {
+                  "StringEquals": {
+                    "aws:PrincipalTag/team": "security"
+                  }
+                }
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalTag/team\": \"security\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalTag/team\": \"compliance\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalTag/team\": \"security\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 12,
+    "kind": "trust-condition",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole",
+                "Condition": {
+                  "ForAllValues:StringEquals": {
+                    "aws:PrincipalTag/team": "sec"
+                  }
+                }
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ForAllValues:StringEquals\": {\"aws:PrincipalTag/team\": \"sec\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ForAllValues:StringEquals\": {\"aws:PrincipalTag/team\": \"ops\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ForAllValues:StringEquals\": {\"aws:PrincipalTag/team\": \"sec\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ForAllValues:StringEquals\": {\"aws:PrincipalTag/team\": \"dev\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 13,
+    "kind": "trust-condition",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole",
+                "Condition": {
+                  "ForAnyValue:StringEquals": {
+                    "aws:PrincipalTag/team": "ops"
+                  }
+                }
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ForAnyValue:StringEquals\": {\"aws:PrincipalTag/team\": \"ops\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ForAnyValue:StringEquals\": {\"aws:PrincipalTag/team\": \"sec\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ForAnyValue:StringEquals\": {\"aws:PrincipalTag/team\": \"ops\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ForAnyValue:StringEquals\": {\"aws:PrincipalTag/team\": \"dev\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 14,
+    "kind": "trust-condition",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole",
+                "Condition": {
+                  "StringLike": {
+                    "aws:PrincipalTag/team": "se*"
+                  }
+                }
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringLike\": {\"aws:PrincipalTag/team\": \"se*\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringLike\": {\"aws:PrincipalTag/team\": \"op*\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringLike\": {\"aws:PrincipalTag/team\": \"se*\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringLike\": {\"aws:PrincipalTag/team\": \"de*\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 15,
+    "kind": "trust-condition",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole",
+                "Condition": {
+                  "StringNotLike": {
+                    "aws:PrincipalTag/team": "dev*"
+                  }
+                }
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringNotLike\": {\"aws:PrincipalTag/team\": \"dev*\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalTag/team\": \"ops\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringNotLike\": {\"aws:PrincipalTag/team\": \"dev*\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringNotLike\": {\"aws:PrincipalTag/team\": \"ops*\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 16,
+    "kind": "trust-condition",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole",
+                "Condition": {
+                  "StringEqualsIgnoreCase": {
+                    "aws:PrincipalTag/team": "SEC"
+                  }
+                }
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEqualsIgnoreCase\": {\"aws:PrincipalTag/team\": \"SEC\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEqualsIgnoreCase\": {\"aws:PrincipalTag/team\": \"OPS\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEqualsIgnoreCase\": {\"aws:PrincipalTag/team\": \"SEC\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEqualsIgnoreCase\": {\"aws:PrincipalTag/team\": \"DEV\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 17,
+    "kind": "trust-condition",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole",
+                "Condition": {
+                  "StringNotEquals": {
+                    "aws:PrincipalTag/team": "dev"
+                  }
+                }
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringNotEquals\": {\"aws:PrincipalTag/team\": \"dev\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalTag/team\": \"ops\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringNotEquals\": {\"aws:PrincipalTag/team\": \"dev\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringNotEquals\": {\"aws:PrincipalTag/team\": \"ops\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 18,
+    "kind": "trust-condition",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole",
+                "Condition": {
+                  "Null": {
+                    "aws:PrincipalTag/team": "true"
+                  }
+                }
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"Null\": {\"aws:PrincipalTag/team\": \"true\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"Null\": {\"aws:PrincipalTag/team\": \"true\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"Null\": {\"aws:PrincipalTag/team\": \"true\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"Null\": {\"aws:PrincipalTag/team\": \"false\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 19,
+    "kind": "trust-condition",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole",
+                "Condition": {
+                  "ArnLike": {
+                    "aws:PrincipalArn": "arn:aws:iam::*:user/other*"
+                  }
+                }
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ArnLike\": {\"aws:PrincipalArn\": \"arn:aws:iam::*:user/other*\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ArnLike\": {\"aws:PrincipalArn\": \"arn:aws:iam::*:user/foo*\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ArnLike\": {\"aws:PrincipalArn\": \"arn:aws:iam::*:user/other*\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"ArnLike\": {\"aws:PrincipalArn\": \"arn:aws:iam::*:user/devel*\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 20,
+    "kind": "trust-condition",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole",
+                "Condition": {
+                  "StringEquals": {
+                    "aws:PrincipalAccount": "999999999999"
+                  }
+                }
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalAccount\": \"999999999999\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalAccount\": \"888888888888\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role.target",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "target",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalAccount\": \"999999999999\"}}}]}"
+            },
+            "after": {
+              "name": "Target",
+              "arn": "arn:aws:iam::123456789012:role/Target",
+              "path": "/",
+              "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalAccount\": \"123456789012\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 21,
+    "kind": "role-policy",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole"
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:ListRoles",
+                  "Resource": "*"
+                }
+              ],
+              "_deltagate_key": "deltagate:aws_iam_role_policy:capabilities"
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:ListRoles\", \"Resource\": \"*\"}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:ListRoles\", \"Resource\": \"*\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:ListRoles\", \"Resource\": \"*\"}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"iam:ListRoles\", \"iam:CreateUser\"], \"Resource\": \"*\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 22,
+    "kind": "role-policy",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole"
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:ListRoles",
+                  "Resource": "*"
+                }
+              ],
+              "_deltagate_key": "deltagate:aws_iam_role_policy:capabilities"
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:ListRoles\", \"Resource\": \"*\"}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:ListRoles\", \"Resource\": \"*\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:ListRoles\", \"Resource\": \"*\"}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:*\", \"Resource\": \"*\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 23,
+    "kind": "role-policy",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole"
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Deny",
+                  "Action": "iam:CreateUser",
+                  "Resource": "*"
+                }
+              ],
+              "_deltagate_key": "deltagate:aws_iam_role_policy:capabilities"
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"*\"}, {\"Effect\": \"Deny\", \"Action\": \"iam:CreateUser\", \"Resource\": \"*\"}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"*\"}, {\"Effect\": \"Deny\", \"Action\": \"iam:CreateUser\", \"Resource\": \"*\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"*\"}, {\"Effect\": \"Deny\", \"Action\": \"iam:CreateUser\", \"Resource\": \"*\"}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"*\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 24,
+    "kind": "role-policy",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole"
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:ListRoles",
+                  "Resource": "*"
+                }
+              ],
+              "_deltagate_key": "deltagate:aws_iam_role_policy:capabilities"
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:ListRoles\", \"Resource\": \"*\"}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:ListRoles\", \"Resource\": \"*\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:ListRoles\", \"Resource\": \"*\"}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"NotAction\": \"s3:*\", \"Resource\": \"*\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 25,
+    "kind": "role-policy",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole"
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/other"
+                }
+              ],
+              "_deltagate_key": "deltagate:aws_iam_role_policy:capabilities"
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"arn:aws:iam::123456789012:user/other\"}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"arn:aws:iam::123456789012:user/other\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"arn:aws:iam::123456789012:user/other\"}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"arn:aws:iam::*:user/deltagate-*\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 26,
+    "kind": "role-policy",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole"
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "*",
+                  "Condition": {
+                    "StringEquals": {
+                      "aws:PrincipalTag/team": "ops"
+                    }
+                  }
+                }
+              ],
+              "_deltagate_key": "deltagate:aws_iam_role_policy:capabilities"
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"*\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalTag/team\": \"ops\"}}}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"*\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalTag/team\": \"ops\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"*\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalTag/team\": \"ops\"}}}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"*\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 27,
+    "kind": "role-policy",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole"
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "arn:aws:iam::123456789012:user/not-the-target"
+                }
+              ],
+              "_deltagate_key": "deltagate:aws_iam_role_policy:capabilities"
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"arn:aws:iam::123456789012:user/not-the-target\"}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"arn:aws:iam::123456789012:user/not-the-target\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"arn:aws:iam::123456789012:user/not-the-target\"}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"arn:aws:iam::123456789012:user/deltagate-probe\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 28,
+    "kind": "role-policy",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole"
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:ListRoles",
+                  "Resource": "*"
+                }
+              ],
+              "_deltagate_key": "deltagate:aws_iam_role_policy:capabilities"
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:ListRoles\", \"Resource\": \"*\"}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:ListRoles\", \"Resource\": \"*\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:ListRoles\", \"Resource\": \"*\"}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:Cre?teUser\", \"Resource\": \"*\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 29,
+    "kind": "role-policy",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole"
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Deny",
+                  "Action": "iam:CreateUser",
+                  "Resource": "*",
+                  "Condition": {
+                    "StringEquals": {
+                      "aws:PrincipalAccount": "123456789012"
+                    }
+                  }
+                }
+              ],
+              "_deltagate_key": "deltagate:aws_iam_role_policy:capabilities"
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"*\"}, {\"Effect\": \"Deny\", \"Action\": \"iam:CreateUser\", \"Resource\": \"*\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalAccount\": \"123456789012\"}}}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"*\"}, {\"Effect\": \"Deny\", \"Action\": \"iam:CreateUser\", \"Resource\": \"*\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalAccount\": \"123456789012\"}}}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"*\"}, {\"Effect\": \"Deny\", \"Action\": \"iam:CreateUser\", \"Resource\": \"*\", \"Condition\": {\"StringEquals\": {\"aws:PrincipalAccount\": \"123456789012\"}}}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"Resource\": \"*\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "scenario": 30,
+    "kind": "role-policy",
+    "baseline": {
+      "schema": 1,
+      "account_id": "123456789012",
+      "principals": {
+        "arn:aws:iam::123456789012:user/developer": {
+          "arn": "arn:aws:iam::123456789012:user/developer",
+          "kind": "user",
+          "tags": {
+            "team": "dev"
+          },
+          "policies": [
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "arn:aws:iam::123456789012:role/Target"
+                }
+              ]
+            }
+          ]
+        },
+        "arn:aws:iam::123456789012:role/Target": {
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "kind": "role",
+          "trust": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:user/developer"
+                },
+                "Action": "sts:AssumeRole"
+              }
+            ]
+          },
+          "policies": [
+            {
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateUser",
+                  "NotResource": "arn:aws:iam::123456789012:user/deltagate-probe"
+                }
+              ],
+              "_deltagate_key": "deltagate:aws_iam_role_policy:capabilities"
+            }
+          ]
+        }
+      },
+      "managed_policies": {},
+      "groups": {},
+      "resource_policies": {},
+      "scp_layers": []
+    },
+    "safe_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"NotResource\": \"arn:aws:iam::123456789012:user/deltagate-probe\"}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"NotResource\": \"arn:aws:iam::123456789012:user/deltagate-probe\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    },
+    "escalating_plan": {
+      "format_version": "1.2",
+      "resource_changes": [
+        {
+          "address": "aws_iam_role_policy.capabilities",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "capabilities",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"NotResource\": \"arn:aws:iam::123456789012:user/deltagate-probe\"}]}"
+            },
+            "after": {
+              "name": "capabilities",
+              "role": "Target",
+              "policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"iam:CreateUser\", \"NotResource\": \"arn:aws:iam::123456789012:user/other\"}]}"
+            },
+            "after_unknown": {}
+          }
+        }
+      ]
+    }
+  }
+]

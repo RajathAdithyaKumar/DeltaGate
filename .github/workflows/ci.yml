@@ -1,0 +1,30 @@
+name: DeltaGate tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: python -m pip install -e '.[dev]'
+      - name: Validate generated corpus and tests
+        run: |
+          python tests/fixtures/build_corpus.py
+          pytest -q
+          deltagate fuzz --seed 7 --count 300 --output divergences.json
+      - name: Upload differential failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: differential-failures
+          path: divergences.json
+          if-no-files-found: ignore

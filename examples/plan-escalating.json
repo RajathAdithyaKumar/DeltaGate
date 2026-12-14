@@ -1,0 +1,29 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {
+      "address": "aws_iam_role.target",
+      "mode": "managed",
+      "type": "aws_iam_role",
+      "name": "target",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "Target",
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "path": "/",
+          "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/other-0\"}, \"Action\": \"sts:AssumeRole\"}]}"
+        },
+        "after": {
+          "name": "Target",
+          "arn": "arn:aws:iam::123456789012:role/Target",
+          "path": "/",
+          "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::123456789012:user/developer\"}, \"Action\": \"sts:AssumeRole\"}]}"
+        },
+        "after_unknown": {}
+      }
+    }
+  ]
+}

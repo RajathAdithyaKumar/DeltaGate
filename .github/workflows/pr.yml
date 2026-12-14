@@ -1,0 +1,79 @@
+name: DeltaGate PR gate
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      AWS_EC2_METADATA_DISABLED: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e .
+      - name: Download latest successful baseline from protected branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          default_branch='${{ github.event.repository.default_branch }}'
+          run_id="$(gh api -X GET "repos/$GH_REPO/actions/workflows/baseline.yml/runs" \
+            -f branch="$default_branch" -f status=success --jq '.workflow_runs[0].id')"
+          test -n "$run_id" && test "$run_id" != 'null'
+          mkdir -p .deltagate-trusted
+          gh run download "$run_id" --repo "$GH_REPO" \
+             --name deltagate-baseline --dir .deltagate-trusted
+          test -s .deltagate-trusted/baseline.json
+          # Policy comes from protected default branch, never from PR checkout.
+          gh api -X GET "repos/$GH_REPO/contents/examples/config.json"             -f ref="$default_branch" --jq '.content' | base64 --decode             > .deltagate-trusted/config.json
+          test -s .deltagate-trusted/config.json
+      - name: Verify source workflow and immutable plan provenance
+        env:
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          python3 scripts/fetch_attested_plan.py \
+            --repository "$GH_REPO" --branch "$DEFAULT_BRANCH" \
+            --pr "$PR_NUMBER" --head-sha "$PR_SHA" --output plan.json
+      - name: Evaluate differential access
+        shell: bash
+        run: |
+          set +e
+          deltagate analyze \
+            --baseline .deltagate-trusted/baseline.json \
+            --plan plan.json --config .deltagate-trusted/config.json \
+            --strict-baseline --catalog \
+            --report report.json --comment-file comment.md
+          result=$?
+          set -e
+          printf '%s\n' "$result" > gate-exit-code
+          if [ ! -s comment.md ]; then
+            printf '## DeltaGate: INCONCLUSIVE\n\nEvaluation could not complete; see job logs.\n' > comment.md
+          fi
+          exit 0
+      - name: Upload safe-to-render report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deltagate-pr-report
+          path: |
+            report.json
+            comment.md
+            gate-exit-code
+          retention-days: 5
+          if-no-files-found: warn
+      - name: Enforce gate verdict
+        shell: bash
+        run: exit "$(cat gate-exit-code)"

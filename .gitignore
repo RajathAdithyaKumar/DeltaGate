@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+*.egg-info/
+.coverage
+coverage.xml
+*.tfstate*
+.terraform/
+*.tfplan
+*.tfvars
+.env
+*.db
+baseline.json
+report.json
+.DS_Store
